@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TemasMente – Vocabulario por Temas</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #f7f4ef;
+  --paper:   #ffffff;
+  --ink:     #1c1917;
+  --muted:   #78716c;
+  --border:  #e5e0d8;
+  --border2: #d6d0c8;
+
+  /* Topic colors */
+  --trabajo:    #0f4c75;  --trabajo-bg:    #e8f1f8;
+  --viajes:     #1a6b3c;  --viajes-bg:     #e6f4ec;
+  --salud:      #9b1c1c;  --salud-bg:      #fdf0f0;
+  --restaurante:#92400e;  --restaurante-bg:#fef3e2;
+  --emociones:  #6b21a8;  --emociones-bg:  #f5f0fd;
+  --compras:    #0e7490;  --compras-bg:    #e0f7fa;
+  --familia:    #b45309;  --familia-bg:    #fff8e6;
+  --tecnologia: #1e3a5f;  --tecnologia-bg: #eef2f8;
+
+  /* Level colors */
+  --a1: #15803d; --a1bg: #dcfce7;
+  --a2: #1d4ed8; --a2bg: #dbeafe;
+  --b1: #b45309; --b1bg: #fef3c7;
+  --b2: #9d174d; --b2bg: #fce7f3;
+
+  --correct: #15803d; --correct-bg: #dcfce7;
+  --wrong:   #b91c1c; --wrong-bg:   #fee2e2;
+  --gold:    #d97706;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  font-family: 'Syne', sans-serif;
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* ── HEADER ───────────────────────────────── */
+header {
+  background: var(--ink);
+  padding: 0 32px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+}
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.35rem;
+  color: #fff;
+  letter-spacing: -0.5px;
+}
+.logo span { color: var(--gold); }
+.scoreboard {
+  display: flex; gap: 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+}
+.sc { display: flex; flex-direction: column; align-items: center; }
+.sc-n { font-size: 1rem; color: var(--gold); font-weight: 500; }
+.sc-l { font-size: 0.58rem; color: #a8a29e; text-transform: uppercase; letter-spacing: 1px; }
+
+/* ── TOPIC GRID ───────────────────────────── */
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border-bottom: 2px solid var(--border2);
+  background: var(--paper);
+}
+.topic-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 8px;
+  border: none;
+  border-right: 1px solid var(--border);
+  border-bottom: 3px solid transparent;
+  background: var(--paper);
+  cursor: pointer;
+  transition: all 0.18s;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.topic-btn:last-child { border-right: none; }
+.topic-btn .t-icon { font-size: 1.3rem; }
+.topic-btn:hover { background: var(--bg); color: var(--ink); }
+.topic-btn.active { color: var(--ink); font-weight: 700; }
+
+/* ── MODE TABS ─────────────────────────────── */
+.mode-tabs {
+  display: flex;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border2);
+  padding: 0 28px;
+  overflow-x: auto;
+}
+.mode-tab {
+  padding: 11px 16px;
+  border: none; border-bottom: 2.5px solid transparent;
+  background: none;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s;
+  display: flex; align-items: center; gap: 6px;
+  text-transform: uppercase; letter-spacing: 0.4px;
+}
+.mode-tab:hover { color: var(--ink); }
+.mode-tab.active { color: var(--ink); }
+
+/* ── MAIN ─────────────────────────────────── */
+main {
+  max-width: 740px;
+  margin: 32px auto;
+  padding: 0 20px 80px;
+}
+
+/* ── TOPIC HERO ────────────────────────────── */
+.topic-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  border-radius: 10px;
+  margin-bottom: 24px;
+  border: 1px solid var(--border2);
+}
+.hero-icon { font-size: 2.4rem; }
+.hero-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.4rem;
+  letter-spacing: -0.3px;
+}
+.hero-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+/* ── PROGRESS ──────────────────────────────── */
+.prog-wrap { margin-bottom: 20px; }
+.prog-info {
+  display: flex; justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem; color: var(--muted);
+  margin-bottom: 6px;
+}
+.prog-bar { height: 3px; background: var(--border2); border-radius: 2px; }
+.prog-fill { height: 100%; border-radius: 2px; transition: width 0.4s; }
+
+/* ── CARD ──────────────────────────────────── */
+.card {
+  background: var(--paper);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.card-head {
+  padding: 13px 20px;
+  display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+.card-label {
+  font-family: 'Lora', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.badge-row { display: flex; gap: 6px; align-items: center; }
+.lvl-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem; font-weight: 500;
+  padding: 2px 8px; border-radius: 12px;
+  text-transform: uppercase; letter-spacing: 1px;
+}
+.lvl-a1 { background: var(--a1bg); color: var(--a1); }
+.lvl-a2 { background: var(--a2bg); color: var(--a2); }
+.lvl-b1 { background: var(--b1bg); color: var(--b1); }
+.lvl-b2 { background: var(--b2bg); color: var(--b2); }
+.sub-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem; padding: 2px 8px; border-radius: 12px;
+  background: var(--bg); color: var(--muted);
+  border: 1px solid var(--border2);
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+
+.card-body { padding: 26px 22px; }
+
+/* ── FLASHCARD ─────────────────────────────── */
+.fc-wrap { perspective: 1200px; margin-bottom: 18px; }
+.fc {
+  width: 100%; min-height: 240px;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(.4,0,.2,1);
+  cursor: pointer; position: relative;
+}
+.fc.flipped { transform: rotateY(180deg); }
+.fc-face {
+  position: absolute; inset: 0;
+  backface-visibility: hidden;
+  border-radius: 10px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 32px 28px;
+  border: 1px solid var(--border2);
+}
+.fc-front { background: var(--paper); }
+.fc-back  { transform: rotateY(180deg); }
+.fc-micro {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem; text-transform: uppercase;
+  letter-spacing: 2px; color: var(--muted);
+  margin-bottom: 14px;
+}
+.fc-phrase {
+  font-family: 'Lora', serif;
+  font-size: 1.55rem;
+  text-align: center; line-height: 1.55;
+  color: var(--ink);
+}
+.fc-sub {
+  font-size: 0.8rem; color: var(--muted);
+  margin-top: 10px; font-style: italic;
+  font-family: 'Lora', serif;
+}
+.fc-tap { font-size: 0.72rem; color: var(--border2); margin-top: 22px; }
+.fc-translation {
+  font-family: 'Lora', serif;
+  font-size: 1.3rem; font-style: italic;
+  text-align: center; line-height: 1.5;
+}
+.fc-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* ── INPUTS ─────────────────────────────────── */
+.phrase-display {
+  font-family: 'Lora', serif;
+  font-size: 1.4rem; line-height: 1.6;
+  color: var(--ink); margin-bottom: 8px;
+}
+.phrase-en {
+  font-family: 'Lora', serif;
+  font-size: 0.9rem; font-style: italic;
+  color: var(--muted); margin-bottom: 18px;
+}
+.phrase-hint-txt {
+  font-size: 0.8rem; color: var(--muted); margin-bottom: 14px;
+}
+.phrase-hint-txt strong { color: var(--ink); }
+
+.blank-inp {
+  background: transparent;
+  border: none; border-bottom: 2px solid var(--gold);
+  font-family: 'Lora', serif; font-size: 1.35rem;
+  color: var(--gold); outline: none;
+  padding: 2px 6px; width: 180px; text-align: center;
+  transition: all 0.2s;
+}
+.blank-inp:focus { border-color: var(--ink); color: var(--ink); }
+.blank-inp.ok  { border-color: var(--correct); color: var(--correct); }
+.blank-inp.err { border-color: var(--wrong); color: var(--wrong); animation: shake .3s; }
+
+/* Options */
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.opt {
+  background: var(--bg);
+  border: 1.5px solid var(--border2);
+  border-radius: 8px; padding: 12px 14px;
+  font-family: 'Syne', sans-serif; font-size: 0.88rem;
+  color: var(--ink); cursor: pointer;
+  transition: all 0.15s; text-align: left;
+  display: flex; align-items: center; gap: 10px;
+}
+.opt:hover:not(:disabled) { border-color: var(--gold); background: #fff9ed; }
+.opt.ok  { border-color: var(--correct); background: var(--correct-bg); color: var(--correct); }
+.opt.err { border-color: var(--wrong);   background: var(--wrong-bg);   color: var(--wrong); }
+.opt-ltr {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px solid currentColor;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.65rem; font-weight: 700; flex-shrink: 0;
+}
+
+/* Word order */
+.wo-prompt {
+  background: var(--bg); border-left: 3px solid var(--gold);
+  padding: 14px 18px; border-radius: 0 8px 8px 0;
+  font-family: 'Lora', serif; font-style: italic;
+  font-size: 1rem; color: var(--ink); margin-bottom: 16px;
+}
+.wo-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--muted); margin-bottom: 7px;
+}
+.wo-slots {
+  display: flex; flex-wrap: wrap; gap: 7px;
+  min-height: 42px; padding: 10px;
+  border: 1.5px dashed var(--border2);
+  border-radius: 8px; margin-bottom: 14px;
+  background: var(--bg);
+}
+.wo-bank { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+.wchip {
+  background: var(--paper); border: 1.5px solid var(--border2);
+  border-radius: 6px; padding: 5px 12px;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
+  cursor: pointer; color: var(--ink); transition: all 0.15s;
+  user-select: none;
+}
+.wchip:hover { border-color: var(--gold); color: var(--gold); }
+.wchip.used { opacity: 0.25; pointer-events: none; }
+.wslot {
+  background: #fff9ed; border: 1.5px solid var(--gold);
+  border-radius: 6px; padding: 5px 12px;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
+  color: var(--gold); cursor: pointer; transition: opacity 0.15s;
+}
+.wslot:hover { opacity: 0.7; }
+
+/* Translation input */
+.tr-inp {
+  width: 100%;
+  background: var(--bg); border: 1.5px solid var(--border2);
+  border-radius: 8px; padding: 13px 15px;
+  font-family: 'Lora', serif; font-size: 1rem;
+  color: var(--ink); outline: none; resize: none;
+  transition: border-color 0.2s;
+}
+.tr-inp:focus { border-color: var(--gold); }
+.tr-inp.ok  { border-color: var(--correct); }
+.tr-inp.err { border-color: var(--wrong); }
+
+/* Feedback */
+.fb {
+  display: none; padding: 11px 15px; border-radius: 8px;
+  font-size: 0.86rem; margin-top: 13px;
+  align-items: flex-start; gap: 9px; line-height: 1.5;
+}
+.fb.show { display: flex; }
+.fb.ok  { background: var(--correct-bg); border: 1px solid #bbf7d0; color: var(--correct); }
+.fb.err { background: var(--wrong-bg);   border: 1px solid #fecaca; color: var(--wrong); }
+.fb-ans { display: block; margin-top: 4px; font-weight: 700; }
+
+/* Buttons */
+.btn-row { display: flex; gap: 9px; margin-top: 18px; flex-wrap: wrap; }
+.btn {
+  font-family: 'Syne', sans-serif; font-weight: 700;
+  font-size: 0.78rem; text-transform: uppercase;
+  letter-spacing: 0.5px; padding: 9px 20px;
+  border-radius: 6px; border: 2px solid;
+  cursor: pointer; transition: all 0.15s;
+}
+.btn-p { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn-p:hover { opacity: 0.85; }
+.btn-g { background: transparent; border-color: var(--border2); color: var(--muted); }
+.btn-g:hover { border-color: var(--ink); color: var(--ink); }
+
+/* Result */
+.result { display: none; text-align: center; padding: 44px 20px; animation: fadeUp .4s; }
+.result.show { display: block; }
+.res-emoji { font-size: 3.5rem; margin-bottom: 10px; }
+.res-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.9rem; margin-bottom: 6px; }
+.res-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 24px; }
+.res-stats { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-bottom: 24px; }
+.stat { background: var(--bg); border: 1px solid var(--border2); border-radius: 8px; padding: 14px 22px; text-align: center; }
+.stat-n { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.9rem; color: var(--gold); }
+.stat-l { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+/* ── LEVEL FILTER ──────────────────────────── */
+.level-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 28px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.lf-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  white-space: nowrap;
+  margin-right: 4px;
+}
+.lf-btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 5px 14px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border2);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+}
+.lf-btn:hover { color: var(--ink); border-color: var(--ink); }
+.lf-btn.active-all { background: var(--ink); border-color: var(--ink); color: #fff; }
+.lf-btn.active-a1  { background: var(--a1bg); border-color: var(--a1); color: var(--a1); }
+.lf-btn.active-a2  { background: var(--a2bg); border-color: var(--a2); color: var(--a2); }
+.lf-btn.active-b1  { background: var(--b1bg); border-color: var(--b1); color: var(--b1); }
+.lf-btn.active-b2  { background: var(--b2bg); border-color: var(--b2); color: var(--b2); }
+.lf-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--muted);
+  margin-left: auto;
+  white-space: nowrap;
+  padding-left: 12px;
+}
+
+/* Panels */
+.panel { display: none; }
+.panel.active { display: block; }
+
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+@media(max-width:640px){
+  header { padding: 0 14px; }
+  .topic-grid { grid-template-columns: repeat(4,1fr); }
+  .topic-btn { font-size: 0.6rem; padding: 10px 4px; }
+  .mode-tabs { padding: 0 10px; }
+  main { padding: 14px 12px 80px; margin-top: 16px; }
+  .fc-phrase { font-size: 1.2rem; }
+  .phrase-display { font-size: 1.15rem; }
+  .opts { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Temas<span>Mente</span></div>
+  <div class="scoreboard">
+    <div class="sc"><span class="sc-n" id="sc-ok">0</span><span class="sc-l">Correctas</span></div>
+    <div class="sc"><span class="sc-n" id="sc-tot">0</span><span class="sc-l">Intentos</span></div>
+    <div class="sc"><span class="sc-n" id="sc-pct">—</span><span class="sc-l">Acierto</span></div>
+  </div>
+</header>
+
+<!-- TOPIC SELECTOR -->
+<div class="topic-grid" id="topic-grid">
+  <button class="topic-btn active" id="tbtn-trabajo"    onclick="setTopic('trabajo',this)">   <span class="t-icon">💼</span>Trabajo</button>
+  <button class="topic-btn"        id="tbtn-viajes"     onclick="setTopic('viajes',this)">    <span class="t-icon">✈️</span>Viajes</button>
+  <button class="topic-btn"        id="tbtn-salud"      onclick="setTopic('salud',this)">     <span class="t-icon">🏥</span>Salud</button>
+  <button class="topic-btn"        id="tbtn-restaurante"onclick="setTopic('restaurante',this)"><span class="t-icon">🍽️</span>Restaurante</button>
+  <button class="topic-btn"        id="tbtn-emociones"  onclick="setTopic('emociones',this)"> <span class="t-icon">💬</span>Emociones</button>
+  <button class="topic-btn"        id="tbtn-compras"    onclick="setTopic('compras',this)">   <span class="t-icon">🛍️</span>Compras</button>
+  <button class="topic-btn"        id="tbtn-familia"    onclick="setTopic('familia',this)">   <span class="t-icon">👨‍👩‍👧</span>Familia</button>
+  <button class="topic-btn"        id="tbtn-tecnologia" onclick="setTopic('tecnologia',this)"><span class="t-icon">📱</span>Tecnología</button>
+</div>
+
+<!-- MODE TABS -->
+<nav class="mode-tabs">
+  <button class="mode-tab active" id="mtab-fc"    onclick="switchMode('fc')">   🃏 Flashcards</button>
+  <button class="mode-tab"        id="mtab-fill"  onclick="switchMode('fill')"> ✏️ Completar</button>
+  <button class="mode-tab"        id="mtab-order" onclick="switchMode('order')">🔀 Ordenar</button>
+  <button class="mode-tab"        id="mtab-mc"    onclick="switchMode('mc')">   ☑️ Opción múltiple</button>
+  <button class="mode-tab"        id="mtab-trans" onclick="switchMode('trans')">🌐 Traducción</button>
+</nav>
+
+<!-- LEVEL FILTER -->
+<div class="level-filter">
+  <span class="lf-label">Nivel:</span>
+  <button class="lf-btn active-all" id="lf-all" onclick="setLevel('all',this)">Todos</button>
+  <button class="lf-btn" id="lf-a1"  onclick="setLevel('a1',this)">A1 Principiante</button>
+  <button class="lf-btn" id="lf-a2"  onclick="setLevel('a2',this)">A2 Básico</button>
+  <button class="lf-btn" id="lf-b1"  onclick="setLevel('b1',this)">B1 Intermedio</button>
+  <button class="lf-btn" id="lf-b2"  onclick="setLevel('b2',this)">B2 Avanzado</button>
+  <span class="lf-count" id="lf-count">15 frases</span>
+</div>
+
+<main>
+
+  <!-- FLASHCARDS -->
+  <div class="panel active" id="panel-fc">
+    <div id="fc-hero"></div>
+    <div class="prog-wrap">
+      <div class="prog-info"><span id="fc-ptxt">Tarjeta 1 de 15</span><span id="fc-streak">🔥 0</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="fc-pbar" style="width:0%"></div></div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc-card" onclick="flipFC()">
+        <div class="fc-face fc-front">
+          <div class="fc-micro">Frase en español</div>
+          <div class="fc-phrase" id="fc-phrase">—</div>
+          <div class="fc-sub"   id="fc-sub">—</div>
+          <div class="fc-tap">Toca para ver la traducción →</div>
+        </div>
+        <div class="fc-face fc-back" id="fc-back-face">
+          <div class="fc-micro">English translation</div>
+          <div class="fc-translation" id="fc-transl">—</div>
+          <div class="fc-sub" id="fc-back-sub">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-controls" id="fc-ctrl-nav">
+      <button class="btn btn-g" onclick="navFC(-1)">← Anterior</button>
+      <button class="btn btn-p" onclick="flipFC()">Ver traducción</button>
+      <button class="btn btn-g" onclick="navFC(1)">Siguiente →</button>
+    </div>
+    <div class="fc-controls" id="fc-ctrl-rate" style="display:none;gap:10px;justify-content:center;margin-top:10px">
+      <button class="btn" style="background:var(--wrong-bg);border-color:var(--wrong);color:var(--wrong)" onclick="rateFC(false)">✗ No la sabía</button>
+      <button class="btn" style="background:var(--correct-bg);border-color:var(--correct);color:var(--correct)" onclick="rateFC(true)">✓ La sabía</button>
+    </div>
+  </div>
+
+  <!-- COMPLETAR -->
+  <div class="panel" id="panel-fill">
+    <div id="fill-hero"></div>
+    <div class="prog-wrap">
+      <div class="prog-info"><span id="fill-ptxt">Ejercicio 1 de 12</span><span id="fill-sc">✓ 0</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="fill-pbar" style="width:0%"></div></div>
+    </div>
+    <div class="card" id="fill-card">
+      <div class="card-head">
+        <span class="card-label">Completa la frase</span>
+        <div class="badge-row"><span class="lvl-badge" id="fill-lvl">A1</span><span class="sub-badge" id="fill-sub">—</span></div>
+      </div>
+      <div class="card-body">
+        <p class="phrase-hint-txt">Pista: <strong id="fill-hint">—</strong></p>
+        <div class="phrase-display" id="fill-sent"></div>
+        <p class="phrase-en" id="fill-en"></p>
+        <div class="fb" id="fill-fb"><span id="fill-fb-i"></span><span id="fill-fb-t"></span></div>
+        <div class="btn-row">
+          <button class="btn btn-p" id="fill-check" onclick="checkFill()">Comprobar</button>
+          <button class="btn btn-g" id="fill-next"  onclick="nextFill()" style="display:none">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+    <div class="result" id="fill-result">
+      <div class="res-emoji" id="fill-rem">🎉</div>
+      <div class="res-title" id="fill-rtit">¡Bien hecho!</div>
+      <div class="res-sub">Has completado todos los ejercicios</div>
+      <div class="res-stats">
+        <div class="stat"><div class="stat-n" id="fill-rc">0</div><div class="stat-l">Correctas</div></div>
+        <div class="stat"><div class="stat-n" id="fill-rt">0</div><div class="stat-l">Total</div></div>
+        <div class="stat"><div class="stat-n" id="fill-rp">—</div><div class="stat-l">Acierto</div></div>
+      </div>
+      <button class="btn btn-p" onclick="initFill()">Intentar de nuevo</button>
+    </div>
+  </div>
+
+  <!-- ORDENAR -->
+  <div class="panel" id="panel-order">
+    <div id="ord-hero"></div>
+    <div class="prog-wrap">
+      <div class="prog-info"><span id="ord-ptxt">Ejercicio 1 de 10</span><span id="ord-sc">✓ 0</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="ord-pbar" style="width:0%"></div></div>
+    </div>
+    <div class="card" id="ord-card">
+      <div class="card-head">
+        <span class="card-label">Ordena las palabras</span>
+        <div class="badge-row"><span class="lvl-badge" id="ord-lvl">A1</span><span class="sub-badge" id="ord-sub">—</span></div>
+      </div>
+      <div class="card-body">
+        <div class="wo-prompt" id="ord-prompt">—</div>
+        <p class="wo-label">Tu respuesta:</p>
+        <div class="wo-slots" id="ord-slots"></div>
+        <p class="wo-label">Palabras disponibles:</p>
+        <div class="wo-bank" id="ord-bank"></div>
+        <div class="fb" id="ord-fb"><span id="ord-fb-i"></span><span id="ord-fb-t"></span></div>
+        <div class="btn-row">
+          <button class="btn btn-p" id="ord-check" onclick="checkOrder()">Comprobar</button>
+          <button class="btn btn-g"                onclick="clearOrder()">Borrar</button>
+          <button class="btn btn-g" id="ord-next"  onclick="nextOrder()" style="display:none">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+    <div class="result" id="ord-result">
+      <div class="res-emoji" id="ord-rem">🎉</div>
+      <div class="res-title" id="ord-rtit">¡Bien hecho!</div>
+      <div class="res-sub">Has ordenado todas las frases</div>
+      <div class="res-stats">
+        <div class="stat"><div class="stat-n" id="ord-rc">0</div><div class="stat-l">Correctas</div></div>
+        <div class="stat"><div class="stat-n" id="ord-rt">0</div><div class="stat-l">Total</div></div>
+        <div class="stat"><div class="stat-n" id="ord-rp">—</div><div class="stat-l">Acierto</div></div>
+      </div>
+      <button class="btn btn-p" onclick="initOrder()">Intentar de nuevo</button>
+    </div>
+  </div>
+
+  <!-- OPCIÓN MÚLTIPLE -->
+  <div class="panel" id="panel-mc">
+    <div id="mc-hero"></div>
+    <div class="prog-wrap">
+      <div class="prog-info"><span id="mc-ptxt">Pregunta 1 de 12</span><span id="mc-sc">✓ 0</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="mc-pbar" style="width:0%"></div></div>
+    </div>
+    <div class="card" id="mc-card">
+      <div class="card-head">
+        <span class="card-label">Elige la traducción correcta</span>
+        <div class="badge-row"><span class="lvl-badge" id="mc-lvl">A1</span><span class="sub-badge" id="mc-sub">—</span></div>
+      </div>
+      <div class="card-body">
+        <div class="phrase-display" id="mc-phrase">—</div>
+        <p class="phrase-en" id="mc-ctx">—</p>
+        <div class="opts" id="mc-opts"></div>
+        <div class="fb" id="mc-fb"><span id="mc-fb-i"></span><span id="mc-fb-t"></span></div>
+        <div class="btn-row">
+          <button class="btn btn-g" id="mc-next" onclick="nextMC()" style="display:none">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+    <div class="result" id="mc-result">
+      <div class="res-emoji" id="mc-rem">🎉</div>
+      <div class="res-title" id="mc-rtit">¡Bien hecho!</div>
+      <div class="res-sub">Has respondido todas las preguntas</div>
+      <div class="res-stats">
+        <div class="stat"><div class="stat-n" id="mc-rc">0</div><div class="stat-l">Correctas</div></div>
+        <div class="stat"><div class="stat-n" id="mc-rt">0</div><div class="stat-l">Total</div></div>
+        <div class="stat"><div class="stat-n" id="mc-rp">—</div><div class="stat-l">Acierto</div></div>
+      </div>
+      <button class="btn btn-p" onclick="initMC()">Intentar de nuevo</button>
+    </div>
+  </div>
+
+  <!-- TRADUCCIÓN -->
+  <div class="panel" id="panel-trans">
+    <div id="tr-hero"></div>
+    <div class="prog-wrap">
+      <div class="prog-info"><span id="tr-ptxt">Ejercicio 1 de 10</span><span id="tr-sc">✓ 0</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="tr-pbar" style="width:0%"></div></div>
+    </div>
+    <div class="card" id="tr-card">
+      <div class="card-head">
+        <span class="card-label">Traduce al español</span>
+        <div class="badge-row"><span class="lvl-badge" id="tr-lvl">A1</span><span class="sub-badge" id="tr-sub">—</span></div>
+      </div>
+      <div class="card-body">
+        <p class="phrase-hint-txt" style="margin-bottom:10px">Escribe la frase en español:</p>
+        <div class="wo-prompt" id="tr-prompt">—</div>
+        <textarea class="tr-inp" id="tr-inp" rows="2" placeholder="Escribe aquí..."></textarea>
+        <div class="fb" id="tr-fb"><span id="tr-fb-i"></span><span id="tr-fb-t"></span></div>
+        <div class="btn-row">
+          <button class="btn btn-p" id="tr-check" onclick="checkTrans()">Comprobar</button>
+          <button class="btn btn-g" id="tr-next"  onclick="nextTrans()" style="display:none">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+    <div class="result" id="tr-result">
+      <div class="res-emoji" id="tr-rem">🎉</div>
+      <div class="res-title" id="tr-rtit">¡Bien hecho!</div>
+      <div class="res-sub">Has completado todas las traducciones</div>
+      <div class="res-stats">
+        <div class="stat"><div class="stat-n" id="tr-rc">0</div><div class="stat-l">Correctas</div></div>
+        <div class="stat"><div class="stat-n" id="tr-rt">0</div><div class="stat-l">Total</div></div>
+        <div class="stat"><div class="stat-n" id="tr-rp">—</div><div class="stat-l">Acierto</div></div>
+      </div>
+      <button class="btn btn-p" onclick="initTrans()">Intentar de nuevo</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ------------------------------------------------------
+// DATA
+// { es, en, topic, sub, level, blank, blank_hint, hint }
+// ------------------------------------------------------
+const topicMeta = {
+  trabajo:     { label: 'Trabajo y oficina',       icon: '💼', color: 'var(--trabajo)',    bg: 'var(--trabajo-bg)' },
+  viajes:      { label: 'Viajes y transporte',     icon: '✈️', color: 'var(--viajes)',     bg: 'var(--viajes-bg)' },
+  salud:       { label: 'Salud y médico',          icon: '🏥', color: 'var(--salud)',      bg: 'var(--salud-bg)' },
+  restaurante: { label: 'Restaurante y comida',    icon: '🍽️', color: 'var(--restaurante)',bg: 'var(--restaurante-bg)' },
+  emociones:   { label: 'Emociones y sentimientos',icon: '💬', color: 'var(--emociones)',  bg: 'var(--emociones-bg)' },
+  compras:     { label: 'Compras y tiendas',       icon: '🛍️', color: 'var(--compras)',    bg: 'var(--compras-bg)' },
+  familia:     { label: 'Familia y relaciones',    icon: '👨‍👩‍👧', color: 'var(--familia)',    bg: 'var(--familia-bg)' },
+  tecnologia:  { label: 'Tecnología y redes',      icon: '📱', color: 'var(--tecnologia)', bg: 'var(--tecnologia-bg)' },
+};
+
+const phrases = [
+
+  // ------------------------------------------------------
+  { es:"¿A qué te dedicas?",                        en:"What do you do for a living?",                   topic:"trabajo", sub:"Presentación", level:"a1", blank:"dedicas",    blank_hint:"¿A qué te ___?",                hint:"preguntar la profesión" },
+  { es:"Trabajo en una empresa de tecnología.",      en:"I work for a technology company.",               topic:"trabajo", sub:"Mi trabajo",   level:"a1", blank:"empresa",    blank_hint:"Trabajo en una ___ de tecnología.", hint:"hablar del lugar de trabajo" },
+  { es:"Soy médico.",                               en:"I am a doctor.",                                  topic:"trabajo", sub:"Profesión",    level:"a1", blank:"médico",     blank_hint:"Soy ___.",                       hint:"decir tu profesión" },
+  { es:"Empiezo a trabajar a las nueve.",            en:"I start work at nine.",                           topic:"trabajo", sub:"Horario",      level:"a1", blank:"nueve",      blank_hint:"Empiezo a las ___.",             hint:"hablar del horario de trabajo" },
+  { es:"Tengo una reunión importante mañana.",       en:"I have an important meeting tomorrow.",           topic:"trabajo", sub:"Reuniones",    level:"a2", blank:"reunión",    blank_hint:"Tengo una ___ mañana.",          hint:"hablar de compromisos laborales" },
+  { es:"¿Puedes enviarme el informe por correo?",   en:"Can you send me the report by email?",            topic:"trabajo", sub:"Comunicación", level:"a2", blank:"informe",    blank_hint:"¿Puedes enviarme el ___?",       hint:"pedir un documento por email" },
+  { es:"Estoy de baja por enfermedad.",              en:"I am on sick leave.",                             topic:"trabajo", sub:"Ausencias",    level:"a2", blank:"baja",       blank_hint:"Estoy de ___ por enfermedad.",   hint:"comunicar una baja laboral" },
+  { es:"¿Cuándo es el plazo de entrega?",           en:"When is the deadline?",                           topic:"trabajo", sub:"Plazos",       level:"a2", blank:"plazo",      blank_hint:"¿Cuándo es el ___ de entrega?",  hint:"preguntar por el plazo" },
+  { es:"Me han ofrecido un ascenso.",               en:"I have been offered a promotion.",                 topic:"trabajo", sub:"Carrera",      level:"b1", blank:"ascenso",    blank_hint:"Me han ofrecido un ___.",        hint:"hablar de una promoción laboral" },
+  { es:"Trabajo en remoto desde casa.",             en:"I work remotely from home.",                      topic:"trabajo", sub:"Modalidad",    level:"b1", blank:"remoto",     blank_hint:"Trabajo en ___ desde casa.",     hint:"hablar del teletrabajo" },
+  { es:"¿Podríamos posponer la reunión?",           en:"Could we postpone the meeting?",                  topic:"trabajo", sub:"Reuniones",    level:"b1", blank:"posponer",   blank_hint:"¿Podríamos ___ la reunión?",     hint:"pedir cambiar la fecha de una reunión" },
+  { es:"Estoy a cargo del departamento de ventas.", en:"I am in charge of the sales department.",         topic:"trabajo", sub:"Responsabilidades", level:"b1", blank:"cargo", blank_hint:"Estoy a ___ del departamento.", hint:"hablar de responsabilidades" },
+  { es:"Nos han comunicado una reestructuración.",  en:"We have been informed of a restructuring.",       topic:"trabajo", sub:"Empresa",      level:"b2", blank:"reestructuración", blank_hint:"Nos han comunicado una ___.", hint:"hablar de cambios organizativos" },
+  { es:"Hay que mejorar la productividad del equipo.", en:"We need to improve the team's productivity.",  topic:"trabajo", sub:"Gestión",      level:"b2", blank:"productividad", blank_hint:"Mejorar la ___ del equipo.",   hint:"hablar de rendimiento" },
+  { es:"Le remito mi currículum adjunto.",          en:"I am attaching my CV.",                           topic:"trabajo", sub:"Empleo",       level:"b2", blank:"currículum",  blank_hint:"Le remito mi ___ adjunto.",      hint:"enviar el CV formalmente" },
+
+  // ------------------------------------------------------
+  { es:"¿Dónde está la estación de tren?",          en:"Where is the train station?",                    topic:"viajes",  sub:"Orientación", level:"a1", blank:"estación",   blank_hint:"¿Dónde está la ___ de tren?",    hint:"buscar la estación" },
+  { es:"Un billete de ida y vuelta, por favor.",    en:"A return ticket, please.",                        topic:"viajes",  sub:"Transporte",  level:"a1", blank:"vuelta",     blank_hint:"De ida y ___.",                  hint:"comprar un billete" },
+  { es:"¿A qué hora sale el tren?",                en:"What time does the train leave?",                  topic:"viajes",  sub:"Horarios",    level:"a1", blank:"sale",       blank_hint:"¿A qué hora ___ el tren?",       hint:"preguntar el horario" },
+  { es:"Quiero reservar una habitación doble.",     en:"I would like to book a double room.",             topic:"viajes",  sub:"Hotel",       level:"a2", blank:"habitación", blank_hint:"Reservar una ___ doble.",        hint:"reservar en un hotel" },
+  { es:"¿El desayuno está incluido?",              en:"Is breakfast included?",                           topic:"viajes",  sub:"Hotel",       level:"a2", blank:"incluido",   blank_hint:"¿El desayuno está ___?",         hint:"preguntar sobre el desayuno en el hotel" },
+  { es:"He perdido mi maleta.",                    en:"I have lost my suitcase.",                         topic:"viajes",  sub:"Problemas",   level:"a2", blank:"maleta",     blank_hint:"He perdido mi ___.",             hint:"reportar equipaje perdido" },
+  { es:"¿Cuánto tiempo dura el vuelo?",            en:"How long is the flight?",                         topic:"viajes",  sub:"Vuelo",       level:"a2", blank:"vuelo",      blank_hint:"¿Cuánto dura el ___?",           hint:"preguntar la duración del vuelo" },
+  { es:"El vuelo lleva retraso.",                  en:"The flight is delayed.",                           topic:"viajes",  sub:"Vuelo",       level:"a2", blank:"retraso",    blank_hint:"El vuelo lleva ___.",            hint:"informar de un retraso" },
+  { es:"¿Hay que hacer trasbordo?",               en:"Do we have to change?",                            topic:"viajes",  sub:"Transporte",  level:"b1", blank:"trasbordo",  blank_hint:"¿Hay que hacer ___?",            hint:"preguntar si hay que cambiar de tren/metro" },
+  { es:"Me gustaría hacer una excursión de un día.", en:"I would like to do a day trip.",                topic:"viajes",  sub:"Turismo",     level:"b1", blank:"excursión",  blank_hint:"Hacer una ___ de un día.",       hint:"organizar una salida de un día" },
+  { es:"¿Podría dejarme en el centro, por favor?", en:"Could you drop me off in the center, please?",   topic:"viajes",  sub:"Taxi",        level:"b1", blank:"centro",     blank_hint:"Dejarme en el ___.",             hint:"indicar al taxista el destino" },
+  { es:"Tengo el pasaporte caducado.",             en:"My passport has expired.",                         topic:"viajes",  sub:"Documentos",  level:"b1", blank:"caducado",   blank_hint:"El pasaporte ___.",              hint:"hablar de documentos expirados" },
+  { es:"La aduana me pidió declarar los artículos.", en:"Customs asked me to declare the items.",        topic:"viajes",  sub:"Aduana",      level:"b2", blank:"declarar",   blank_hint:"Me pidieron ___ los artículos.", hint:"hablar de trámites en aduana" },
+  { es:"El seguro de viaje cubre los gastos médicos.", en:"Travel insurance covers medical expenses.",   topic:"viajes",  sub:"Seguro",      level:"b2", blank:"cubre",      blank_hint:"El seguro ___ los gastos.",      hint:"hablar del seguro de viaje" },
+  { es:"Solicitaré el reembolso del billete.",     en:"I will request a refund for the ticket.",         topic:"viajes",  sub:"Reclamaciones", level:"b2", blank:"reembolso", blank_hint:"Solicitaré el ___ del billete.", hint:"pedir la devolución del dinero" },
+
+  // ------------------------------------------------------
+  { es:"Me duele la cabeza.",                      en:"I have a headache.",                               topic:"salud",   sub:"Síntomas",    level:"a1", blank:"cabeza",     blank_hint:"Me duele la ___.",               hint:"decir que te duele algo" },
+  { es:"Tengo fiebre.",                            en:"I have a fever.",                                  topic:"salud",   sub:"Síntomas",    level:"a1", blank:"fiebre",     blank_hint:"Tengo ___.",                     hint:"decir que tienes fiebre" },
+  { es:"Necesito ver a un médico.",                en:"I need to see a doctor.",                          topic:"salud",   sub:"Consulta",    level:"a1", blank:"médico",     blank_hint:"Necesito ver a un ___.",         hint:"pedir atención médica" },
+  { es:"¿Dónde está la farmacia más cercana?",    en:"Where is the nearest pharmacy?",                   topic:"salud",   sub:"Farmacia",    level:"a1", blank:"farmacia",   blank_hint:"¿Dónde está la ___?",           hint:"buscar una farmacia" },
+  { es:"Me he torcido el tobillo.",               en:"I have twisted my ankle.",                          topic:"salud",   sub:"Lesiones",    level:"a2", blank:"tobillo",    blank_hint:"Me he torcido el ___.",          hint:"hablar de una lesión" },
+  { es:"Soy alérgico a la penicilina.",           en:"I am allergic to penicillin.",                     topic:"salud",   sub:"Alergias",    level:"a2", blank:"alérgico",   blank_hint:"Soy ___ a la penicilina.",       hint:"informar de una alergia" },
+  { es:"¿Tiene algo para el dolor de garganta?",  en:"Do you have something for a sore throat?",        topic:"salud",   sub:"Farmacia",    level:"a2", blank:"garganta",   blank_hint:"Dolor de ___.",                  hint:"pedir medicamento en la farmacia" },
+  { es:"Necesito una receta médica.",             en:"I need a prescription.",                            topic:"salud",   sub:"Consulta",    level:"a2", blank:"receta",     blank_hint:"Necesito una ___ médica.",       hint:"pedir una receta" },
+  { es:"Llevo tres días con tos.",                en:"I have had a cough for three days.",                topic:"salud",   sub:"Síntomas",    level:"b1", blank:"tos",        blank_hint:"Llevo tres días con ___.",       hint:"describir la duración de un síntoma" },
+  { es:"Me han hecho un análisis de sangre.",     en:"I have had a blood test.",                         topic:"salud",   sub:"Pruebas",     level:"b1", blank:"sangre",     blank_hint:"Análisis de ___.",               hint:"hablar de pruebas médicas" },
+  { es:"El médico me ha recetado antibióticos.",  en:"The doctor has prescribed me antibiotics.",        topic:"salud",   sub:"Tratamiento", level:"b1", blank:"antibióticos", blank_hint:"Me ha recetado ___.",          hint:"hablar del tratamiento prescrito" },
+  { es:"Tengo cita con el especialista el lunes.", en:"I have an appointment with the specialist on Monday.", topic:"salud", sub:"Citas",  level:"b1", blank:"especialista", blank_hint:"Cita con el ___.",              hint:"hablar de citas médicas" },
+  { es:"Los resultados indican una leve anemia.", en:"The results indicate mild anaemia.",               topic:"salud",   sub:"Diagnóstico", level:"b2", blank:"anemia",     blank_hint:"Indican una leve ___.",          hint:"hablar de un diagnóstico" },
+  { es:"Me han dado el alta hospitalaria.",       en:"I have been discharged from hospital.",            topic:"salud",   sub:"Hospital",    level:"b2", blank:"alta",       blank_hint:"Me han dado el ___ hospitalaria.", hint:"hablar del alta médica" },
+  { es:"El médico recomienda reposo absoluto.",   en:"The doctor recommends complete rest.",             topic:"salud",   sub:"Tratamiento", level:"b2", blank:"reposo",     blank_hint:"Recomienda ___ absoluto.",       hint:"hablar de las indicaciones del médico" },
+
+  // ------------------------------------------------------
+  { es:"Una mesa para dos, por favor.",            en:"A table for two, please.",                        topic:"restaurante", sub:"Reserva",  level:"a1", blank:"dos",         blank_hint:"Mesa para ___.",                hint:"pedir mesa en un restaurante" },
+  { es:"La carta, por favor.",                    en:"The menu, please.",                                topic:"restaurante", sub:"Pedido",   level:"a1", blank:"carta",        blank_hint:"La ___, por favor.",            hint:"pedir el menú" },
+  { es:"¿Qué recomienda usted?",                 en:"What do you recommend?",                           topic:"restaurante", sub:"Pedido",   level:"a1", blank:"recomienda",   blank_hint:"¿Qué ___ usted?",              hint:"pedir consejo al camarero" },
+  { es:"De primero quiero la ensalada.",          en:"For starter I'll have the salad.",                topic:"restaurante", sub:"Pedido",   level:"a1", blank:"ensalada",     blank_hint:"De primero quiero la ___.",     hint:"pedir el primer plato" },
+  { es:"¿Está incluida la bebida?",              en:"Is the drink included?",                           topic:"restaurante", sub:"Precio",   level:"a2", blank:"incluida",     blank_hint:"¿Está ___ la bebida?",         hint:"preguntar qué incluye el menú" },
+  { es:"La cuenta, por favor.",                  en:"The bill, please.",                                topic:"restaurante", sub:"Pago",     level:"a1", blank:"cuenta",       blank_hint:"La ___, por favor.",           hint:"pedir la factura" },
+  { es:"Estoy a dieta, no como carne.",          en:"I am on a diet, I don't eat meat.",                topic:"restaurante", sub:"Dieta",    level:"a2", blank:"dieta",        blank_hint:"Estoy a ___.",                  hint:"explicar restricciones dietéticas" },
+  { es:"Soy vegetariano. ¿Tienen opciones?",     en:"I am vegetarian. Do you have options?",           topic:"restaurante", sub:"Dieta",    level:"a2", blank:"vegetariano",  blank_hint:"Soy ___.",                      hint:"pedir opciones vegetarianas" },
+  { es:"Este plato está demasiado salado.",       en:"This dish is too salty.",                         topic:"restaurante", sub:"Queja",    level:"b1", blank:"salado",       blank_hint:"Está demasiado ___.",           hint:"quejarse de un plato" },
+  { es:"Me gustaría pedir sin gluten.",           en:"I would like to order gluten-free.",              topic:"restaurante", sub:"Dieta",    level:"b1", blank:"gluten",       blank_hint:"Sin ___.",                      hint:"pedir sin gluten" },
+  { es:"¿Podría traerme más pan, por favor?",    en:"Could you bring me more bread, please?",          topic:"restaurante", sub:"Servicio", level:"b1", blank:"pan",          blank_hint:"¿Podría traerme más ___?",      hint:"pedir más pan" },
+  { es:"Nos han cobrado de más en la cuenta.",   en:"We have been overcharged.",                        topic:"restaurante", sub:"Pago",     level:"b1", blank:"cobrado",      blank_hint:"Nos han ___ de más.",           hint:"reclamar un error en la cuenta" },
+  { es:"¿Tienen menú de degustación?",           en:"Do you have a tasting menu?",                     topic:"restaurante", sub:"Menú",     level:"b2", blank:"degustación",  blank_hint:"Menú de ___.",                  hint:"preguntar por menú especial" },
+  { es:"El maridaje de vinos está incluido.",    en:"The wine pairing is included.",                    topic:"restaurante", sub:"Vinos",    level:"b2", blank:"maridaje",     blank_hint:"El ___ de vinos está incluido.", hint:"hablar de maridaje" },
+  { es:"Me gustaría hacer una reserva para esta noche.", en:"I would like to make a reservation for tonight.", topic:"restaurante", sub:"Reserva", level:"a2", blank:"reserva", blank_hint:"Hacer una ___.",             hint:"reservar mesa por teléfono" },
+
+  // ------------------------------------------------------
+  { es:"Estoy muy contento.",                    en:"I am very happy.",                                  topic:"emociones",sub:"Alegría",    level:"a1", blank:"contento",    blank_hint:"Estoy muy ___.",                hint:"expresar alegría" },
+  { es:"Estoy triste hoy.",                      en:"I am sad today.",                                  topic:"emociones",sub:"Tristeza",   level:"a1", blank:"triste",      blank_hint:"Estoy ___ hoy.",                hint:"expresar tristeza" },
+  { es:"Tengo miedo.",                           en:"I am scared / I have fear.",                       topic:"emociones",sub:"Miedo",      level:"a1", blank:"miedo",       blank_hint:"Tengo ___.",                    hint:"expresar miedo" },
+  { es:"Estoy muy cansado.",                     en:"I am very tired.",                                 topic:"emociones",sub:"Cansancio",  level:"a1", blank:"cansado",     blank_hint:"Estoy muy ___.",                hint:"expresar cansancio" },
+  { es:"Me siento un poco nervioso.",            en:"I feel a little nervous.",                         topic:"emociones",sub:"Nervios",    level:"a2", blank:"nervioso",    blank_hint:"Me siento un poco ___.",        hint:"expresar nerviosismo" },
+  { es:"Estoy emocionado por el viaje.",         en:"I am excited about the trip.",                     topic:"emociones",sub:"Entusiasmo", level:"a2", blank:"emocionado",  blank_hint:"Estoy ___ por el viaje.",       hint:"expresar entusiasmo" },
+  { es:"Me siento solo últimamente.",            en:"I have been feeling lonely lately.",               topic:"emociones",sub:"Soledad",    level:"a2", blank:"solo",        blank_hint:"Me siento ___.",                hint:"expresar soledad" },
+  { es:"Estoy harto de trabajar tanto.",         en:"I am fed up with working so much.",                topic:"emociones",sub:"Frustración",level:"b1", blank:"harto",       blank_hint:"Estoy ___ de trabajar.",        hint:"expresar hartazgo" },
+  { es:"Me alegra mucho escuchar eso.",          en:"I'm really glad to hear that.",                    topic:"emociones",sub:"Alegría",    level:"b1", blank:"alegra",      blank_hint:"Me ___ mucho escuchar eso.",    hint:"expresar alegría por una noticia" },
+  { es:"No puedo más, estoy agotado.",           en:"I can't take it anymore, I am exhausted.",        topic:"emociones",sub:"Agotamiento",level:"b1", blank:"agotado",     blank_hint:"Estoy ___.",                    hint:"expresar agotamiento extremo" },
+  { es:"Me ha pillado por sorpresa.",            en:"It took me by surprise.",                          topic:"emociones",sub:"Sorpresa",   level:"b1", blank:"sorpresa",    blank_hint:"Me ha pillado por ___.",        hint:"expresar sorpresa" },
+  { es:"Necesito desahogarme con alguien.",      en:"I need to vent to someone.",                       topic:"emociones",sub:"Apoyo",      level:"b2", blank:"desahogarme", blank_hint:"Necesito ___ con alguien.",     hint:"expresar necesidad de apoyo emocional" },
+  { es:"Me siento desbordado por la situación.", en:"I feel overwhelmed by the situation.",             topic:"emociones",sub:"Estrés",     level:"b2", blank:"desbordado",  blank_hint:"Me siento ___ por la situación.", hint:"expresar que una situación te supera" },
+  { es:"Tengo sentimientos encontrados al respecto.", en:"I have mixed feelings about it.",             topic:"emociones",sub:"Ambivalencia",level:"b2", blank:"encontrados", blank_hint:"Sentimientos ___.",            hint:"expresar sentimientos contradictorios" },
+  { es:"Me ha sentado muy mal lo que dijiste.",  en:"What you said really hurt me.",                    topic:"emociones",sub:"Conflicto",  level:"b2", blank:"sentado",     blank_hint:"Me ha ___ muy mal.",            hint:"expresar que algo te afectó negativamente" },
+
+  // ------------------------------------------------------
+  { es:"¿Cuánto cuesta esto?",                   en:"How much does this cost?",                        topic:"compras",  sub:"Precios",    level:"a1", blank:"cuesta",      blank_hint:"¿Cuánto ___ esto?",            hint:"preguntar el precio" },
+  { es:"¿Tienen una talla más pequeña?",         en:"Do you have a smaller size?",                     topic:"compras",  sub:"Tallas",     level:"a1", blank:"pequeña",     blank_hint:"Una talla más ___.",           hint:"preguntar por talla" },
+  { es:"¿Puedo probármelo?",                     en:"Can I try it on?",                                topic:"compras",  sub:"Probador",   level:"a1", blank:"probármelo",  blank_hint:"¿Puedo ___?",                  hint:"pedir el probador" },
+  { es:"Me lo llevo.",                           en:"I'll take it.",                                   topic:"compras",  sub:"Compra",     level:"a1", blank:"llevo",       blank_hint:"Me lo ___.",                   hint:"decidir comprar algo" },
+  { es:"¿Aceptan tarjeta de crédito?",           en:"Do you accept credit cards?",                     topic:"compras",  sub:"Pago",       level:"a2", blank:"tarjeta",     blank_hint:"¿Aceptan ___ de crédito?",    hint:"preguntar por métodos de pago" },
+  { es:"¿Hacen descuento por temporada?",        en:"Do you have a seasonal discount?",                topic:"compras",  sub:"Ofertas",    level:"a2", blank:"descuento",   blank_hint:"¿Hacen ___ por temporada?",   hint:"preguntar por descuentos" },
+  { es:"Quisiera hacer una devolución.",         en:"I would like to make a return.",                  topic:"compras",  sub:"Devolución", level:"a2", blank:"devolución",  blank_hint:"Hacer una ___.",               hint:"devolver un producto" },
+  { es:"¿Dónde están los probadores?",           en:"Where are the fitting rooms?",                    topic:"compras",  sub:"Probador",   level:"a2", blank:"probadores",  blank_hint:"¿Dónde están los ___?",        hint:"buscar los probadores" },
+  { es:"Estoy buscando un regalo para mi madre.", en:"I am looking for a gift for my mother.",         topic:"compras",  sub:"Regalos",    level:"b1", blank:"regalo",      blank_hint:"Buscando un ___ para mi madre.", hint:"buscar un regalo" },
+  { es:"¿Lo tienen disponible en otro color?",   en:"Do you have it available in another colour?",    topic:"compras",  sub:"Disponibilidad",level:"b1", blank:"color",     blank_hint:"¿En otro ___?",                hint:"preguntar por colores" },
+  { es:"¿Cuál es la política de cambios?",       en:"What is the exchange policy?",                   topic:"compras",  sub:"Política",   level:"b1", blank:"política",    blank_hint:"¿Cuál es la ___ de cambios?",  hint:"preguntar las condiciones de cambio" },
+  { es:"Este producto tiene un defecto de fábrica.", en:"This product has a manufacturing defect.",   topic:"compras",  sub:"Reclamación",level:"b1", blank:"defecto",     blank_hint:"Tiene un ___ de fábrica.",     hint:"reclamar por un producto defectuoso" },
+  { es:"Quisiera hablar con el responsable.",    en:"I would like to speak to the manager.",           topic:"compras",  sub:"Reclamación",level:"b2", blank:"responsable", blank_hint:"Hablar con el ___.",            hint:"escalar una reclamación" },
+  { es:"El plazo de garantía ya ha vencido.",    en:"The warranty period has already expired.",        topic:"compras",  sub:"Garantía",   level:"b2", blank:"garantía",    blank_hint:"El plazo de ___ ha vencido.",  hint:"hablar de la garantía de un producto" },
+  { es:"Solicito la factura a nombre de la empresa.", en:"I am requesting an invoice in the company's name.", topic:"compras", sub:"Facturación", level:"b2", blank:"factura", blank_hint:"Solicito la ___ a nombre de la empresa.", hint:"pedir factura empresarial" },
+
+  // ------------------------------------------------------
+  { es:"Tengo dos hermanos.",                    en:"I have two brothers.",                            topic:"familia",  sub:"Familia",    level:"a1", blank:"hermanos",    blank_hint:"Tengo dos ___.",               hint:"hablar de hermanos" },
+  { es:"Mi madre se llama Carmen.",              en:"My mother's name is Carmen.",                     topic:"familia",  sub:"Familia",    level:"a1", blank:"madre",       blank_hint:"Mi ___ se llama Carmen.",      hint:"hablar de tu madre" },
+  { es:"Estoy casado.",                          en:"I am married.",                                   topic:"familia",  sub:"Estado civil",level:"a1", blank:"casado",     blank_hint:"Estoy ___.",                   hint:"hablar del estado civil" },
+  { es:"Tenemos un hijo de tres años.",          en:"We have a three-year-old son.",                   topic:"familia",  sub:"Hijos",      level:"a1", blank:"hijo",        blank_hint:"Tenemos un ___ de tres años.", hint:"hablar de los hijos" },
+  { es:"Me llevo muy bien con mis padres.",      en:"I get along very well with my parents.",          topic:"familia",  sub:"Relaciones", level:"a2", blank:"padres",      blank_hint:"Me llevo bien con mis ___.",   hint:"hablar de la relación con los padres" },
+  { es:"Mi pareja trabaja en el extranjero.",    en:"My partner works abroad.",                        topic:"familia",  sub:"Pareja",     level:"a2", blank:"extranjero",  blank_hint:"Trabaja en el ___.",           hint:"hablar de la pareja" },
+  { es:"Mis abuelos viven en el pueblo.",        en:"My grandparents live in the village.",            topic:"familia",  sub:"Familia",    level:"a2", blank:"abuelos",     blank_hint:"Mis ___ viven en el pueblo.",  hint:"hablar de los abuelos" },
+  { es:"Nos hemos comprometido hace poco.",      en:"We got engaged recently.",                        topic:"familia",  sub:"Pareja",     level:"a2", blank:"comprometido", blank_hint:"Nos hemos ___.",              hint:"hablar del compromiso" },
+  { es:"Tengo una relación muy estrecha con mi hermana.", en:"I have a very close relationship with my sister.", topic:"familia", sub:"Relaciones", level:"b1", blank:"estrecha", blank_hint:"Relación muy ___.", hint:"describir una relación cercana" },
+  { es:"Mis padres se separaron cuando era pequeño.", en:"My parents separated when I was young.",    topic:"familia",  sub:"Familia",    level:"b1", blank:"separaron",   blank_hint:"Mis padres se ___.",           hint:"hablar de la separación de los padres" },
+  { es:"Criamos a nuestros hijos de forma bilingüe.", en:"We are raising our children bilingually.",  topic:"familia",  sub:"Hijos",      level:"b1", blank:"bilingüe",    blank_hint:"De forma ___.",                hint:"hablar de la educación bilingüe" },
+  { es:"Nos hemos distanciado con los años.",    en:"We have grown apart over the years.",             topic:"familia",  sub:"Relaciones", level:"b2", blank:"distanciado", blank_hint:"Nos hemos ___.",               hint:"hablar de una relación que se ha enfriado" },
+  { es:"La convivencia no siempre es fácil.",    en:"Living together is not always easy.",             topic:"familia",  sub:"Convivencia",level:"b2", blank:"convivencia", blank_hint:"La ___ no es fácil.",          hint:"hablar de los retos de vivir juntos" },
+  { es:"Tenemos valores muy distintos.",         en:"We have very different values.",                  topic:"familia",  sub:"Relaciones", level:"b2", blank:"valores",     blank_hint:"Tenemos ___ muy distintos.",   hint:"hablar de diferencias en una relación" },
+  { es:"La familia es lo más importante para mí.", en:"Family is the most important thing for me.",   topic:"familia",  sub:"Valores",    level:"a2", blank:"importante",  blank_hint:"Lo más ___ para mí.",          hint:"expresar el valor de la familia" },
+
+  // ------------------------------------------------------
+  { es:"¿Cuál es la contraseña del wifi?",       en:"What is the wifi password?",                      topic:"tecnologia",sub:"Internet",  level:"a1", blank:"contraseña",  blank_hint:"¿Cuál es la ___ del wifi?",    hint:"preguntar la clave del wifi" },
+  { es:"Mi teléfono se ha quedado sin batería.", en:"My phone has run out of battery.",                topic:"tecnologia",sub:"Dispositivos",level:"a1",blank:"batería",    blank_hint:"Sin ___.",                     hint:"decir que el móvil se quedó sin carga" },
+  { es:"¿Puedes enviarme el enlace?",            en:"Can you send me the link?",                       topic:"tecnologia",sub:"Internet",  level:"a1", blank:"enlace",      blank_hint:"Envíame el ___.",              hint:"pedir que compartan un enlace" },
+  { es:"Voy a subir una foto a Instagram.",      en:"I am going to post a photo on Instagram.",        topic:"tecnologia",sub:"Redes sociales",level:"a2", blank:"foto",    blank_hint:"Subir una ___ a Instagram.",   hint:"hablar de publicar en redes sociales" },
+  { es:"Me han enviado un mensaje de texto.",    en:"I have been sent a text message.",                topic:"tecnologia",sub:"Mensajería", level:"a2", blank:"mensaje",     blank_hint:"Un ___ de texto.",             hint:"hablar de mensajes de texto" },
+  { es:"La aplicación no me funciona.",          en:"The app is not working for me.",                  topic:"tecnologia",sub:"Apps",       level:"a2", blank:"aplicación",  blank_hint:"La ___ no me funciona.",       hint:"reportar que una app no funciona" },
+  { es:"Tengo el ordenador bloqueado.",          en:"My computer is frozen.",                          topic:"tecnologia",sub:"Problemas",  level:"a2", blank:"bloqueado",   blank_hint:"El ordenador ___.",            hint:"decir que el ordenador no responde" },
+  { es:"Voy a actualizar el sistema operativo.", en:"I am going to update the operating system.",     topic:"tecnologia",sub:"Software",   level:"b1", blank:"actualizar",  blank_hint:"Voy a ___ el sistema.",        hint:"hablar de actualizar software" },
+  { es:"Necesito hacer una copia de seguridad.", en:"I need to make a backup.",                        topic:"tecnologia",sub:"Datos",      level:"b1", blank:"seguridad",   blank_hint:"Copia de ___.",                hint:"hablar de copias de seguridad" },
+  { es:"Me han hackeado la cuenta.",             en:"My account has been hacked.",                     topic:"tecnologia",sub:"Seguridad",  level:"b1", blank:"hackeado",    blank_hint:"Me han ___ la cuenta.",        hint:"reportar acceso no autorizado" },
+  { es:"Tengo muchos seguidores en las redes.",  en:"I have a lot of followers on social media.",     topic:"tecnologia",sub:"Redes sociales",level:"b1",blank:"seguidores", blank_hint:"Muchos ___ en las redes.",     hint:"hablar del número de seguidores" },
+  { es:"Hay que configurar los permisos de privacidad.", en:"You need to configure the privacy settings.", topic:"tecnologia",sub:"Privacidad",level:"b2",blank:"privacidad", blank_hint:"Permisos de ___.",           hint:"hablar de configuración de privacidad" },
+  { es:"El algoritmo prioriza el contenido viral.", en:"The algorithm prioritises viral content.",    topic:"tecnologia",sub:"Redes sociales",level:"b2",blank:"algoritmo",  blank_hint:"El ___ prioriza el contenido.", hint:"hablar del funcionamiento del algoritmo" },
+  { es:"Hay que verificar la autenticidad de la fuente.", en:"You need to verify the authenticity of the source.", topic:"tecnologia",sub:"Información",level:"b2",blank:"autenticidad",blank_hint:"Verificar la ___.", hint:"hablar de verificar información en internet" },
+  { es:"El servidor está caído en este momento.", en:"The server is down at the moment.",             topic:"tecnologia",sub:"Problemas",  level:"b2", blank:"servidor",    blank_hint:"El ___ está caído.",           hint:"reportar un servidor caído" },
+];
+
+// ------------------------------------------------------
+// STATE
+// ------------------------------------------------------
+let currentTopic = 'trabajo';
+let currentMode  = 'fc';
+let currentLevel = 'all';
+let scOk = 0, scTot = 0;
+
+let fcItems=[], fcIdx=0, fcFlipped=false, fcStreak=0;
+let fillItems=[], fillIdx=0, fillOk=0, fillDone=false;
+let ordItems=[], ordIdx=0, ordOk=0, ordDone=false, ordSel=[];
+let mcItems=[], mcIdx=0, mcOk=0, mcDone=false;
+let trItems=[], trIdx=0, trOk=0, trDone=false;
+
+// ------------------------------------------------------
+// UTILS
+// ------------------------------------------------------
+const shuffle = a => { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; };
+const norm = s => s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿?¡!.,]/g,'').replace(/\s+/g,' ');
+const pool = () => phrases.filter(p => p.topic === currentTopic && (currentLevel === 'all' || p.level === currentLevel));
+const pick = n => shuffle(pool()).slice(0, n);
+
+function addScore(ok) {
+  scTot++; if(ok) scOk++;
+  document.getElementById('sc-ok').textContent  = scOk;
+  document.getElementById('sc-tot').textContent = scTot;
+  document.getElementById('sc-pct').textContent = Math.round(scOk/scTot*100)+'%';
+}
+
+function lvlClass(lvl) { return 'lvl-badge lvl-'+lvl; }
+
+function setBar(id, idx, total) {
+  document.getElementById(id).style.width = Math.round(idx/total*100)+'%';
+}
+
+function buildHero(containerId) {
+  const m = topicMeta[currentTopic];
+  const p = pool();
+  const lvlLabel = currentLevel === 'all' ? 'todos los niveles' : currentLevel.toUpperCase();
+  document.getElementById(containerId).innerHTML =
+    `<div class="topic-hero" style="background:${m.bg};border-color:${m.color}20">
+      <span class="hero-icon">${m.icon}</span>
+      <div>
+        <div class="hero-title" style="color:${m.color}">${m.label}</div>
+        <div class="hero-count">${p.length} frases · ${lvlLabel}</div>
+      </div>
+    </div>`;
+  const countEl = document.getElementById('lf-count');
+  if(countEl) countEl.textContent = p.length + ' frase' + (p.length !== 1 ? 's' : '');
+}
+
+function setModeBarColor(color) {
+  document.querySelectorAll('.mode-tab.active').forEach(t => t.style.borderColor = color);
+}
+
+function showResult(pfx, ok, total) {
+  document.getElementById(pfx+'-card').style.display='none';
+  const modeNames={'fc':'Flashcards','fill':'Completar','order':'Ordenar','mc':'Opción múltiple','trans':'Traducción'};
+  const topicLabel = topicMeta[currentTopic]?topicMeta[currentTopic].label:currentTopic;
+  const lvlLabel = currentLevel==='all'?'Todos':currentLevel.toUpperCase();
+  const dur = window._modeStart ? Math.round((Date.now()-window._modeStart)/60000)+' min' : '—';
+  sendSession('TemasMente', topicLabel+' · '+lvlLabel+' · '+(modeNames[pfx]||pfx), ok, total, dur, []);
+  const pct=Math.round(ok/total*100);
+  const m = topicMeta[currentTopic];
+  document.getElementById(pfx+'-rem').textContent  = pct>=80?'🏆':pct>=50?'💪':'📚';
+  document.getElementById(pfx+'-rtit').textContent = pct>=80?'¡Excelente!':pct>=50?'¡Bien hecho!':'Sigue practicando';
+  document.getElementById(pfx+'-rc').textContent=ok;
+  document.getElementById(pfx+'-rt').textContent=total;
+  document.getElementById(pfx+'-rp').textContent=pct+'%';
+  document.getElementById(pfx+'-result').classList.add('show');
+}
+
+function setFb(pfx, ok, correctAns) {
+  const el = document.getElementById(pfx+'-fb');
+  el.className = 'fb show '+(ok?'ok':'err');
+  document.getElementById(pfx+'-fb-i').textContent = ok?'✓':'✗';
+  document.getElementById(pfx+'-fb-t').innerHTML = ok
+    ? '¡Correcto!'
+    : `Incorrecto. <span class="fb-ans">La respuesta correcta es: "${correctAns}"</span>`;
+}
+
+// ------------------------------------------------------
+// NAVIGATION
+// ------------------------------------------------------
+function setTopic(topic, el) {
+  currentTopic = topic;
+  currentLevel = 'all';
+  document.querySelectorAll('.lf-btn').forEach(b => b.className = 'lf-btn');
+  document.getElementById('lf-all').className = 'lf-btn active-all';
+  document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const m = topicMeta[topic];
+  // Update active tab border
+  document.querySelectorAll('.mode-tab.active').forEach(t => t.style.borderBottomColor = m.color);
+  switchMode(currentMode);
+}
+
+function setLevel(lvl, el) {
+  currentLevel = lvl;
+  document.querySelectorAll('.lf-btn').forEach(b => b.className = 'lf-btn');
+  el.className = 'lf-btn active-' + lvl;
+  switchMode(currentMode);
+}
+
+function switchMode(mode) { window._modeStart = Date.now();
+  currentMode = mode;
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.mode-tab').forEach(t => { t.classList.remove('active'); t.style.borderBottomColor=''; });
+  document.getElementById('panel-'+mode).classList.add('active');
+  const tab = document.getElementById('mtab-'+mode);
+  tab.classList.add('active');
+  tab.style.borderBottomColor = topicMeta[currentTopic].color;
+  if(mode==='fc')    initFC();
+  if(mode==='fill')  initFill();
+  if(mode==='order') initOrder();
+  if(mode==='mc')    initMC();
+  if(mode==='trans') initTrans();
+}
+
+// ------------------------------------------------------
+// FLASHCARDS
+// ------------------------------------------------------
+function initFC() {
+  fcItems=shuffle(pool()); fcIdx=0; fcFlipped=false; fcStreak=0;
+  buildHero('fc-hero'); renderFC();
+}
+function renderFC() {
+  const it=fcItems[fcIdx];
+  document.getElementById('fc-phrase').textContent = it.es;
+  document.getElementById('fc-sub').textContent    = it.sub+' · '+it.level.toUpperCase();
+  document.getElementById('fc-transl').textContent = it.en;
+  document.getElementById('fc-back-sub').textContent = it.hint;
+  const back = document.getElementById('fc-back-face');
+  back.style.background = topicMeta[currentTopic].bg;
+  const fc=document.getElementById('fc-card');
+  fc.classList.remove('flipped'); fcFlipped=false;
+  document.getElementById('fc-ctrl-nav').style.display='flex';
+  document.getElementById('fc-ctrl-rate').style.display='none';
+  document.getElementById('fc-ptxt').textContent=`Tarjeta ${fcIdx+1} de ${fcItems.length}`;
+  setBar('fc-pbar', fcIdx, fcItems.length);
+  document.getElementById('fc-streak').textContent='🔥 '+fcStreak;
+}
+function flipFC() {
+  const fc=document.getElementById('fc-card');
+  if(!fcFlipped){
+    fc.classList.add('flipped'); fcFlipped=true;
+    document.getElementById('fc-ctrl-nav').style.display='none';
+    document.getElementById('fc-ctrl-rate').style.display='flex';
+  }
+}
+function rateFC(ok) { addScore(ok); if(ok) fcStreak++; else fcStreak=0; navFC(1); }
+function navFC(d) { fcIdx=(fcIdx+d+fcItems.length)%fcItems.length; renderFC(); }
+
+// ------------------------------------------------------
+// COMPLETAR
+// ------------------------------------------------------
+function initFill() {
+  fillItems=pick(12); fillIdx=0; fillOk=0; fillDone=false;
+  document.getElementById('fill-card').style.display='';
+  document.getElementById('fill-result').classList.remove('show');
+  buildHero('fill-hero'); renderFill();
+}
+function renderFill() {
+  const it=fillItems[fillIdx];
+  document.getElementById('fill-lvl').className=lvlClass(it.level);
+  document.getElementById('fill-lvl').textContent=it.level.toUpperCase();
+  document.getElementById('fill-sub').textContent=it.sub;
+  document.getElementById('fill-hint').textContent=it.hint;
+  const sentHTML = it.es.replace(it.blank,
+    `<input class="blank-inp" id="fill-inp" autocomplete="off" placeholder="..." onkeydown="if(event.key==='Enter')checkFill()">`);
+  document.getElementById('fill-sent').innerHTML=sentHTML;
+  document.getElementById('fill-en').textContent='🇬🇧 '+it.blank_hint;
+  document.getElementById('fill-fb').className='fb';
+  fillDone=false;
+  document.getElementById('fill-check').style.display='';
+  document.getElementById('fill-next').style.display='none';
+  document.getElementById('fill-ptxt').textContent=`Ejercicio ${fillIdx+1} de ${fillItems.length}`;
+  setBar('fill-pbar',fillIdx,fillItems.length);
+  document.getElementById('fill-sc').textContent='✓ '+fillOk;
+  setTimeout(()=>{ const i=document.getElementById('fill-inp'); if(i) i.focus(); },50);
+}
+function checkFill() {
+  if(fillDone) return; fillDone=true;
+  const it=fillItems[fillIdx];
+  const inp=document.getElementById('fill-inp');
+  const ok=norm(inp.value)===norm(it.blank);
+  addScore(ok); if(ok) fillOk++;
+  inp.disabled=true; inp.classList.add(ok?'ok':'err');
+  setFb('fill',ok,it.blank);
+  document.getElementById('fill-check').style.display='none';
+  document.getElementById('fill-next').style.display='';
+  document.getElementById('fill-sc').textContent='✓ '+fillOk;
+}
+function nextFill() {
+  fillIdx++;
+  if(fillIdx>=fillItems.length) showResult('fill',fillOk,fillItems.length);
+  else renderFill();
+}
+
+// ------------------------------------------------------
+// ORDENAR
+// ------------------------------------------------------
+function initOrder() {
+  ordItems=pick(10); ordIdx=0; ordOk=0; ordDone=false; ordSel=[];
+  document.getElementById('ord-card').style.display='';
+  document.getElementById('ord-result').classList.remove('show');
+  buildHero('ord-hero'); renderOrder();
+}
+function renderOrder() {
+  const it=ordItems[ordIdx];
+  document.getElementById('ord-lvl').className=lvlClass(it.level);
+  document.getElementById('ord-lvl').textContent=it.level.toUpperCase();
+  document.getElementById('ord-sub').textContent=it.sub;
+  document.getElementById('ord-prompt').textContent='🇬🇧 '+it.en;
+  ordSel=[];
+  const words=it.es.replace(/[¿?¡!.,]/g,'').split(' ').filter(w=>w);
+  document.getElementById('ord-bank').innerHTML=shuffle([...words]).map((w,i)=>
+    `<span class="wchip" id="wc-${i}" data-word="${w}" data-idx="${i}" onclick="selWord(this)">${w}</span>`
+  ).join('');
+  document.getElementById('ord-slots').innerHTML='';
+  document.getElementById('ord-fb').className='fb';
+  ordDone=false;
+  document.getElementById('ord-check').style.display='';
+  document.getElementById('ord-next').style.display='none';
+  document.getElementById('ord-ptxt').textContent=`Ejercicio ${ordIdx+1} de ${ordItems.length}`;
+  setBar('ord-pbar',ordIdx,ordItems.length);
+  document.getElementById('ord-sc').textContent='✓ '+ordOk;
+}
+function selWord(el) {
+  if(ordDone||el.classList.contains('used')) return;
+  el.classList.add('used'); ordSel.push(el.dataset.word);
+  const s=document.createElement('span');
+  s.className='wslot'; s.textContent=el.dataset.word;
+  s.dataset.chipIdx=el.dataset.idx;
+  s.onclick=function(){ if(ordDone) return; ordSel=ordSel.filter((_,i)=>i!==Array.from(s.parentNode.children).indexOf(s)); s.remove(); el.classList.remove('used'); };
+  document.getElementById('ord-slots').appendChild(s);
+}
+function clearOrder() { if(ordDone) return; ordSel=[]; document.getElementById('ord-slots').innerHTML=''; document.querySelectorAll('.wchip').forEach(c=>c.classList.remove('used')); }
+function checkOrder() {
+  if(ordDone) return; ordDone=true;
+  const it=ordItems[ordIdx];
+  const correct=it.es.replace(/[¿?¡!.,]/g,'').split(' ').filter(w=>w);
+  const ok=ordSel.join(' ')===correct.join(' ');
+  addScore(ok); if(ok) ordOk++;
+  setFb('ord',ok,it.es);
+  document.getElementById('ord-check').style.display='none';
+  document.getElementById('ord-next').style.display='';
+  document.getElementById('ord-sc').textContent='✓ '+ordOk;
+}
+function nextOrder() { ordIdx++; if(ordIdx>=ordItems.length) showResult('ord',ordOk,ordItems.length); else renderOrder(); }
+
+// ------------------------------------------------------
+// OPCIÓN MÚLTIPLE
+// ------------------------------------------------------
+function initMC() {
+  mcItems=pick(12); mcIdx=0; mcOk=0; mcDone=false;
+  document.getElementById('mc-card').style.display='';
+  document.getElementById('mc-result').classList.remove('show');
+  buildHero('mc-hero'); renderMC();
+}
+function renderMC() {
+  const it=mcItems[mcIdx];
+  document.getElementById('mc-lvl').className=lvlClass(it.level);
+  document.getElementById('mc-lvl').textContent=it.level.toUpperCase();
+  document.getElementById('mc-sub').textContent=it.sub;
+  document.getElementById('mc-phrase').textContent=it.es;
+  document.getElementById('mc-ctx').textContent=it.hint;
+  const others=shuffle(phrases.filter(p=>p.topic===currentTopic&&p.en!==it.en)).slice(0,3).map(p=>p.en);
+  while(others.length<3) others.push(it.en+'?');
+  const opts=shuffle([it.en,...others.slice(0,3)]);
+  const lets=['A','B','C','D'];
+  document.getElementById('mc-opts').innerHTML=opts.map((o,i)=>
+    `<button class="opt" id="mc-o${i}" onclick="pickMC(${i},'${o.replace(/'/g,"\\'")}')" >
+      <span class="opt-ltr">${lets[i]}</span>${o}
+    </button>`).join('');
+  document.getElementById('mc-fb').className='fb';
+  mcDone=false;
+  document.getElementById('mc-next').style.display='none';
+  document.getElementById('mc-ptxt').textContent=`Pregunta ${mcIdx+1} de ${mcItems.length}`;
+  setBar('mc-pbar',mcIdx,mcItems.length);
+  document.getElementById('mc-sc').textContent='✓ '+mcOk;
+}
+function pickMC(idx, chosen) {
+  if(mcDone) return; mcDone=true;
+  const it=mcItems[mcIdx];
+  const ok=chosen===it.en;
+  addScore(ok); if(ok) mcOk++;
+  document.querySelectorAll('.opt').forEach((b,i)=>{
+    b.disabled=true;
+    const txt=b.childNodes[1]?.textContent||'';
+    if(txt.trim()===it.en) b.classList.add('ok');
+  });
+  if(!ok) document.getElementById('mc-o'+idx).classList.add('err');
+  setFb('mc',ok,it.en);
+  document.getElementById('mc-next').style.display='';
+  document.getElementById('mc-sc').textContent='✓ '+mcOk;
+}
+function nextMC() { mcIdx++; if(mcIdx>=mcItems.length) showResult('mc',mcOk,mcItems.length); else renderMC(); }
+
+// ------------------------------------------------------
+// TRADUCCIÓN
+// ------------------------------------------------------
+function initTrans() {
+  trItems=pick(10); trIdx=0; trOk=0; trDone=false;
+  document.getElementById('tr-card').style.display='';
+  document.getElementById('tr-result').classList.remove('show');
+  buildHero('tr-hero'); renderTrans();
+}
+function renderTrans() {
+  const it=trItems[trIdx];
+  document.getElementById('tr-lvl').className=lvlClass(it.level);
+  document.getElementById('tr-lvl').textContent=it.level.toUpperCase();
+  document.getElementById('tr-sub').textContent=it.sub;
+  document.getElementById('tr-prompt').textContent='🇬🇧 '+it.en;
+  const inp=document.getElementById('tr-inp');
+  inp.value=''; inp.disabled=false; inp.className='tr-inp';
+  document.getElementById('tr-fb').className='fb';
+  trDone=false;
+  document.getElementById('tr-check').style.display='';
+  document.getElementById('tr-next').style.display='none';
+  document.getElementById('tr-ptxt').textContent=`Ejercicio ${trIdx+1} de ${trItems.length}`;
+  setBar('tr-pbar',trIdx,trItems.length);
+  document.getElementById('tr-sc').textContent='✓ '+trOk;
+  setTimeout(()=>inp.focus(),50);
+}
+function checkTrans() {
+  if(trDone) return; trDone=true;
+  const it=trItems[trIdx];
+  const inp=document.getElementById('tr-inp');
+  const ok=norm(inp.value)===norm(it.es);
+  addScore(ok); if(ok) trOk++;
+  inp.disabled=true; inp.classList.add(ok?'ok':'err');
+  setFb('tr',ok,it.es);
+  document.getElementById('tr-check').style.display='none';
+  document.getElementById('tr-next').style.display='';
+  document.getElementById('tr-sc').textContent='✓ '+trOk;
+}
+function nextTrans() { trIdx++; if(trIdx>=trItems.length) showResult('tr',trOk,trItems.length); else renderTrans(); }
+
+
+// ------------------------------------------------------
+// CUADERNO DEL PROFESOR - Tracking
+// Pega aquí la URL de tu Google Apps Script
+const SCRIPT_URL = 'PEGA_AQUI_TU_URL';
+
+let studentName = 'Anónimo';
+
+function sendSession(app, situation, correct, total, duration, mistakes) {
+  if (!SCRIPT_URL || SCRIPT_URL === 'PEGA_AQUI_TU_URL') return;
+  const payload = {
+    student:   studentName || 'Anónimo',
+    app:       app,
+    situation: situation,
+    correct:   correct,
+    total:     total,
+    duration:  duration,
+    mistakes:  mistakes || [],
+  };
+  fetch(SCRIPT_URL, {
+    method: 'POST',
+    mode:   'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  }).catch(() => {}); // silently fail if offline
+}
+
+// ------------------------------------------------------
+switchMode('fc');
+</script>
+</body>
+</html>
